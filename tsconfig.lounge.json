@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "next-env.d.ts",
+    "app/page.tsx",
+    "app/layout.tsx",
+    "app/lounge.tsx",
+    "app/chat-stream.ts",
+    "app/api/chat-messages/route.ts",
+    "adapters/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

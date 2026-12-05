@@ -1,16 +1,16 @@
-import type { NextRequest } from 'next/server'
-import { client, getInfo } from '@/app/api/utils/common'
-
+import { NextRequest } from 'next/server'
+import { sendChatMessage } from '@/adapters/dify-chat'
+export const runtime = 'nodejs'
+export const maxDuration = 120
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const {
-    inputs,
-    query,
-    files,
-    conversation_id: conversationId,
-    response_mode: responseMode,
-  } = body
-  const { user } = getInfo(request)
-  const res = await client.createChatMessage(inputs, query, user, responseMode, conversationId, files)
-  return new Response(res.data as any)
+  const origin = request.headers.get('origin')
+  if (origin && new URL(origin).host !== request.headers.get('host'))
+    return Response.json({ error: '请求来源不匹配' }, { status: 403 })
+  try {
+    const payload: unknown = await request.json()
+    return await sendChatMessage(payload)
+  } catch (error) {
+    console.error('Dify chat request failed', error instanceof Error ? error.name : 'UnknownError')
+    return Response.json({ error: '暂时没连上小馆，请稍后再试。' }, { status: 502 })
+  }
 }

@@ -10,7 +10,8 @@
     "fix": "eslint . --fix",
     "eslint-fix": "eslint . --fix",
     "lint-staged": "lint-staged",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typecheck:lounge": "tsc -p tsconfig.lounge.json --noEmit"
   },
   "dependencies": {
     "@floating-ui/react": "^0.26.25",
@@ -69,7 +70,6 @@
   "devDependencies": {
     "@antfu/eslint-config": "~5.2.2",
     "@eslint-react/eslint-plugin": "^1.53.0",
-    "@faker-js/faker": "^9.0.3",
     "@tailwindcss/typography": "^0.5.9",
     "@types/js-cookie": "^3.0.6",
     "@types/lodash-es": "^4.17.12",
@@ -81,7 +81,7 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.4.0",
     "lint-staged": "^15.2.10",
-    "postcss": "^8.4.47",
+    "postcss": "8.5.34",
     "tailwindcss": "^3.4.14",
     "typescript": "5.9.2"
   },
@@ -92,5 +92,10 @@
     "**/*.ts?(x)": [
       "eslint --fix"
     ]
+  },
+  "overrides": {
+    "tinypool": "2.2.0",
+    "dompurify": "3.5.1",
+    "postcss": "$postcss"
   }
 }

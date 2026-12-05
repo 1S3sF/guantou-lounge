@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+node_modules
+.next
+.playwright-cli
+runtime_logs
+audit.local.json
+*.tsbuildinfo
+scripts
+app/api/conversations
+app/api/messages
+app/api/file-upload
+app/api/parameters

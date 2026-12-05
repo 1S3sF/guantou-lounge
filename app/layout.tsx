@@ -1,25 +1,7 @@
-import { getLocaleOnServer } from '@/i18n/server'
-
-import './styles/globals.css'
-import './styles/markdown.scss'
-
-const LocaleLayout = async ({
-  children,
-}: {
-  children: React.ReactNode
-}) => {
-  const locale = await getLocaleOnServer()
-  return (
-    <html lang={locale ?? 'en'} className="h-full">
-      <body className="h-full">
-        <div className="overflow-x-auto">
-          <div className="w-screen h-screen min-w-[300px]">
-            {children}
-          </div>
-        </div>
-      </body>
-    </html>
-  )
+import type { Metadata } from 'next'
+import './lounge.css'
+import BackgroundMusic from './background-music'
+export const metadata: Metadata = { title: '罐头小馆 · 随时聊两句', description: '一间为你留灯的深夜杂货铺' }
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <html lang="zh-CN"><body>{children}<BackgroundMusic/></body></html>
 }
-
-export default LocaleLayout

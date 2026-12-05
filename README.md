@@ -1,80 +1,70 @@
-# Conversation Web App Template
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 罐头小馆 · Guantou Lounge
 
-## Config App
-Create a file named `.env.local` in the current directory and copy the contents from `.env.example`. Setting the following content:
-```
-# APP ID: This is the unique identifier for your app. You can find it in the app's detail page URL. 
-# For example, in the URL `https://cloud.dify.ai/app/xxx/workflow`, the value `xxx` is your APP ID.
-NEXT_PUBLIC_APP_ID=
+基于 Dify API 与 Next.js 的角色聊天网站，支持逐字回复、聊天记录和全局背景音乐。
 
-# APP API Key: This is the key used to authenticate your app's API requests. 
-# You can generate it on the app's "API Access" page by clicking the "API Key" button in the top-right corner.
-NEXT_PUBLIC_APP_KEY=
+**[在线体验](https://guantou-lounge.vercel.app)**
 
-# APP URL: This is the API's base URL. If you're using the Dify cloud service, set it to: https://api.dify.ai/v1.
-NEXT_PUBLIC_API_URL=
-```
+## 三位聊天搭子
 
-Config more in `config/index.ts` file:   
-```js
-export const APP_INFO: AppInfo = {
-  title: 'Chat APP',
-  description: '',
-  copyright: '',
-  privacy_policy: '',
-  default_language: 'zh-Hans'
-}
+- **罐头**：嘴硬心软的猫掌柜，焦糖橙，陪你闲聊、吐槽。
+- **存档点**：现实任务搭子，鼠尾草绿，陪你把事情拆成小步骤。
+- **歪侦探**：生活脑洞侦探，灰紫，陪你探索纠结与有趣问题。
 
-export const isShowPrompt = true
-export const promptTemplate = ''
-```
+角色具有独立头像、首页文案、推荐话题和微动效。实际回答以 Dify 后台发布的人设提示词为准。
 
-## Getting Started
-First, install dependencies:
+## 功能
+
+- SSE 流式聊天、停止生成、复制回复、重新回答与失败重试。
+- 对话按今天/更早分组，支持重命名、删除和恢复上次对话。
+- 上翻阅读时暂停自动跟随，可以回到最新消息。
+- 原创钢琴氛围音乐《留灯》，跨角色/对话持续播放，支持音量记忆。
+- 桌面和手机布局，支持系统减少动态效果设置。
+
+## 本地运行
+
+需要 Node.js 20 或更新版本。
+
 ```bash
-npm install
-# or
-yarn
-# or
-pnpm install
+npm ci --ignore-scripts
 ```
 
-Then, run the development server:
+复制 `.env.example` 为 `.env.local`，填写自己的 Dify 应用配置：
+
+```dotenv
+DIFY_API_URL=https://api.dify.ai/v1
+DIFY_API_KEY=your-dify-app-api-key
+```
+
+密钥只在服务端使用，不添加 NEXT_PUBLIC 前缀，不提交 `.env.local`。
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-## Using Docker
-
-```
-docker build . -t <DOCKER_HUB_REPO>/webapp-conversation:latest
-# now you can access it in port 3000
-docker run -p 3000:3000 <DOCKER_HUB_REPO>/webapp-conversation:latest
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+浏览器打开 http://localhost:3000 。生产运行：
 
-## Learn More
+```bash
+npm run typecheck:lounge
+npm run build
+npm run start -- -H 127.0.0.1 -p 3017
+```
 
-To learn more about Next.js, take a look at the following resources:
+Windows 用户构建后也可双击 `启动小馆.cmd`。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 部署到 Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+导入自己的仓库，配置服务端环境变量 DIFY_API_URL 和 DIFY_API_KEY 后部署。项目已包含 vercel.json 与 .vercelignore；未使用的模板 API、本地环境文件、日志和测试截图不发布。
 
-## Deploy on Vercel
+部署说明见 [DEPLOY.md](DEPLOY.md)，详细交互说明见 [README.local.md](README.local.md)。
 
-> ⚠️ If you are using [Vercel Hobby](https://vercel.com/pricing), your message will be truncated due to the limitation of vercel.
+## 数据与音乐
 
+消息会发送到你配置的 Dify 及其模型服务。记录保存在当前浏览器，不同浏览器/域名不自动同步。删除对话只影响本地记录。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+音乐由本项目合成，无外部采样。需要点击播放才能开启，整页刷新后需再次开启。生成脚本见 scripts/create_ambient.py，网页运行无需 Python。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## 来源与许可
+
+基于 [Dify 官方 Conversation Web App Template](https://github.com/langgenius/webapp-conversation) 二次开发，保留上游源码和 MIT 许可。原仓库已归档。
+
+本仓库提供网站源码，尚未提供 Android APK 或 Windows 安装包。代码许可见 [LICENSE](LICENSE)。
