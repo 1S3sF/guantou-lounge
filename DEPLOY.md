@@ -14,7 +14,9 @@
 
 - 公开地址：https://guantou-lounge.vercel.app
 - 项目：kopi20/guantou-lounge
-- 部署 ID：dpl_EEvARe1poHLcTCrqHRqwMX4Q2TKc
+- 部署 ID：dpl_DxAS5DtWTfrd8FMpkJM3N3YDRYke
 - 发布状态：READY，生产别名已生效（2026-12-06，上海时间）。
 - 已验证：无登录首页 200、音乐 MP3 200；真实 SSE 身份回复与连续对话通过；音乐在切换角色后继续播放；未使用的 API 与 .env.local 均 404。
 - 后续更新从本目录使用 Vercel CLI 发布，不需要连接原始模板的 GitHub 仓库。
+
+雨夜场景版本已上线：公网视频与海报200，浏览器确认静音循环播放（12秒/1280×720/30fps）；真实身份回复、上下文记忆和全局音乐跨角色继续播放通过。
