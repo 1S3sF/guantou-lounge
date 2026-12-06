@@ -1,8 +1,18 @@
 # 罐头小馆 · Guantou Lounge
 
-基于 Dify API 与 Next.js 的角色聊天网站，支持逐字回复、聊天记录和全局背景音乐。
+基于 Dify API 与 Next.js 的角色聊天网站，支持三个聊天人设、逐字回复、聊天记录、全局钢琴音乐和沉浸式雨夜视频。
 
 **[在线体验](https://guantou-lounge.vercel.app)**
+
+**[GitHub 源码](https://github.com/1S3sF/guantou-lounge)** · **[下载源码 ZIP](https://github.com/1S3sF/guantou-lounge/archive/refs/heads/main.zip)**
+
+![雨夜小馆场景](public/video/rain-window.jpg)
+
+## 使用入口
+
+直接访问在线体验即可聊天。此电脑桌面的“罐头小馆”入口以 Edge 独立窗口打开同一线上地址，需要联网，不需要启动本地服务。网页更新后在桌面窗口按 Ctrl+R 刷新即可。
+
+音乐需点击右上角播放；顶部画面动效开关可暂停视频和角色动画。系统开启减少动态效果时使用静态画面。
 
 ## 三位聊天搭子
 

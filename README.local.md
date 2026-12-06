@@ -1,8 +1,12 @@
 # 罐头小馆（本机与 Vercel 版）
 
-基于 https://github.com/langgenius/webapp-conversation 二次开发，保留原 MIT LICENSE。官方项目已归档，此版本用于本机个人聊天。
+基于 https://github.com/langgenius/webapp-conversation 二次开发，保留原 MIT LICENSE。官方项目已归档；本项目同时提供本机运行和 Vercel 公网版本。
 
 ## 使用
+
+公网地址：https://guantou-lounge.vercel.app 。桌面的“罐头小馆”是打开公网版本的独立窗口入口，需要联网，不依赖本机 Node.js 服务；窗口中按 Ctrl+R 即可刷新最新版。
+
+以下安装、构建与启动命令用于源码本机运行，与桌面公网入口相互独立。
 
 安装：`npm ci --ignore-scripts`；构建：`npm run build`。
 
