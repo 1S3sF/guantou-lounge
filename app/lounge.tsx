@@ -5,6 +5,8 @@ import Link from 'next/link'
 import ChatHistory from './chat-history'
 import ReplyActions from './reply-actions'
 import RoleAvatar from './role-avatar'
+import AtmosphereScene from './atmosphere-scene'
+import { useAtmosphere } from './use-atmosphere'
 import { CHAT_ROLES as ROLES } from './chat-roles'
 import { readChatStream } from './chat-stream'
 import { getVisibleReply } from './visible-reply'
@@ -19,6 +21,8 @@ function makeSession(role = 0): Session {
 }
 // This page coordinates session and stream state; history and reply controls render in separate components.
 export default function Lounge() {
+  const atmosphere = useAtmosphere()
+  const [greeting, setGreeting] = useState(0)
   const [sessions, setSessions] = useState<Session[]>([])
   const [activeId, setActiveId] = useState('')
   const [draft, setDraft] = useState('')
@@ -79,7 +83,7 @@ export default function Lounge() {
     const isNearBottom = element.scrollHeight - element.scrollTop - element.clientHeight <= SCROLL_THRESHOLD
     followReply.current = isNearBottom; setAwayFromBottom(!isNearBottom)
   }
-  function selectSession(id: string) { setActiveId(id); setError(''); setRetryText(''); setDraft('') }
+  function selectSession(id: string) { setGreeting(0); setActiveId(id); setError(''); setRetryText(''); setDraft('') }
   function deleteSession(id: string) {
     const remaining = sessions.filter(item => item.id !== id)
     const next = remaining.length ? remaining : [makeSession()]
@@ -125,7 +129,7 @@ export default function Lounge() {
       }
     } finally { setBusy(false); abort.current = null }
   }
-  return <div className={`lounge ${hasMessages ? 'is-chatting' : 'is-welcome'}`} data-role={roleIndex} style={{ '--accent': role.color, '--role-tint': role.tint, '--role-backdrop': role.backdrop } as React.CSSProperties}>
+  return <div className={`lounge ${hasMessages ? 'is-chatting' : 'is-welcome'}`} data-role={roleIndex} data-motion={atmosphere.active ? 'on' : 'off'} style={{ '--accent': role.color, '--role-tint': role.tint, '--role-backdrop': role.backdrop } as React.CSSProperties}>
     <aside className="sidebar">
       <Link className="brand" href="/">罐头<span>小馆</span><small>THE LITTLE NIGHT SHOP</small></Link>
       <button className="new-chat" onClick={() => startSession()} disabled={busy}>＋ 开一段新闲聊 <span>↗</span></button>
@@ -136,9 +140,10 @@ export default function Lounge() {
       <div className="sidebar-note"><span className="green-dot"/> 罐头小馆<small>聊天记录仅保存在当前浏览器</small></div>
     </aside>
     <main>
-      <header><div className="header-identity"><span className="header-avatar"><RoleAvatar roleIndex={roleIndex}/></span><strong>{role.name}</strong>{!hasMessages && <span className="header-place">{role.place}</span>}</div></header>
+      <AtmosphereScene active={atmosphere.active}/>
+      <header><div className="header-identity"><span className="header-avatar"><RoleAvatar roleIndex={roleIndex}/></span><strong>{role.name}</strong><button className="atmosphere-toggle" onClick={atmosphere.toggleAtmosphere} disabled={atmosphere.reduced} aria-pressed={atmosphere.enabled && !atmosphere.reduced} aria-label={atmosphere.enabled ? '关闭画面动效' : '开启画面动效'} title={atmosphere.reduced ? '系统已启用减少动态效果' : atmosphere.preferenceError || '雨夜视频与角色动效'}><span aria-hidden="true">◉</span><span>{atmosphere.reduced ? '静态' : atmosphere.enabled ? '动效开' : '动效关'}</span></button></div></header>
       <div className="conversation" ref={conversation} onScroll={trackScroll}>
-        {!session?.messages.length ? <section className="welcome"><div className="eyebrow">{role.label}</div><div className="illustration"><span className="star star-one">✧</span><div className="cat-face"><RoleAvatar roleIndex={roleIndex}/></div><span className="star star-two">✦</span><div className="orbit"/></div><h1>{role.headline}<br/><span>{role.highlight}</span></h1><p>{role.line}</p><div className="suggestions">{role.prompts.map((prompt, index) => <button key={prompt} disabled={!ready || busy} onClick={() => sendMessage(prompt)}><span>0{index + 1}</span>{prompt}<i>↗</i></button>)}</div></section>
+        {!session?.messages.length ? <section className="welcome" key={session?.id}><div className="eyebrow">{role.label}</div><div className="illustration"><span className="star star-one">✧</span><div className="cat-face"><button className="portrait-greeting" title="点一下，打个招呼" aria-label={`和${role.name}打个招呼`} onClick={() => setGreeting(value => value + 1)} key={greeting}><RoleAvatar roleIndex={roleIndex}/></button></div>{greeting > 0 && <span className="greeting-bubble" role="status" key={`greeting-${greeting}`}>{['店还开着呢，坐。', '搭子就位，随时出发。', '嗯？发现新线索了？'][roleIndex]}</span>}<span className="star star-two">✦</span><div className="orbit"/></div><h1>{role.headline}<br/><span>{role.highlight}</span></h1><p>{role.line}</p><div className="suggestions">{role.prompts.map((prompt, index) => <button key={prompt} disabled={!ready || busy} onClick={() => sendMessage(prompt)}><span>0{index + 1}</span>{prompt}<i>↗</i></button>)}</div></section>
         : <div className="messages">{session.messages.map((message, index) => <article key={index} className={`message ${message.role}`}><div className="avatar">{message.role === 'user' ? '你' : <RoleAvatar roleIndex={roleIndex}/>}</div><div className="message-main"><div className="message-name">{message.role === 'user' ? '你' : role.name}</div><div className="message-content">{message.content ? <ReactMarkdown>{message.content}</ReactMarkdown> : <span className="typing" role="status"><span className="sr-only">正在回复</span><i/><i/><i/></span>}</div>{message.role === 'assistant' && message.content && !busy && <ReplyActions text={message.content} canRegenerate={index === session.messages.length - 1} onRegenerate={() => void sendMessage(session.messages[index - 1]?.content || '', 'regenerate')}/>}</div></article>)}</div>}
       </div>
       <div className="compose-wrap">{awayFromBottom && <button className="latest-button" onClick={scrollToLatest}>↓ 回到最新消息</button>}{error && <div role="alert" className="error">{error}{retryText && !busy && <button onClick={() => void sendMessage(retryText, 'retry')}>↻ 重试</button>}</div>}<form className="composer" onSubmit={event => { event.preventDefault(); void sendMessage() }}><textarea aria-label="聊天消息" placeholder={hasMessages ? '发消息…' : role.placeholder} value={draft} maxLength={12000} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void sendMessage() } }}/><div className="composer-bottom"><span className="composer-hint">{hasMessages ? '' : role.hint}</span>{busy && <span className="draft-hint">可以先写下一句</span>}{busy ? <button type="button" aria-label="停止生成" onClick={() => abort.current?.abort()}>■</button> : <button type="submit" aria-label="发送消息" disabled={!ready || !draft.trim()}>↑</button>}</div></form><footer>Enter 发送 · Shift + Enter 换行<span>AI 的回答也可能有小迷糊</span></footer></div>
